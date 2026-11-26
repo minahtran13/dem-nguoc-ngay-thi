@@ -1,56 +1,667 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Đếm ngược ngày thi</title>
-  <style>
-    body {
-      max-width: 600px;
-      margin: 60px auto;
-      padding: 0 20px;
-      background: #102b34;
-      color: #edf8f6;
-      font: 18px system-ui, sans-serif;
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hẹn Giờ Thi | Exam Planner</title>
+
+<style>
+:root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --input: #0f172a;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #60a5fa;
+    --border: #334155;
+}
+
+body.light {
+    --bg: #f1f5f9;
+    --panel: #ffffff;
+    --input: #f8fafc;
+    --text: #0f172a;
+    --muted: #64748b;
+    --accent: #4f46e5;
+    --border: #cbd5e1;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, sans-serif;
+    transition: background .25s, color .25s;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 30px 20px;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 35px;
+}
+
+h1, h2, h3, p {
+    margin-top: 0;
+}
+
+.subtitle {
+    color: var(--muted);
+    margin-bottom: 0;
+}
+
+.logo {
+    color: var(--accent);
+    font-size: 26px;
+    font-weight: 750;
+    margin-bottom: 5px;
+}
+
+.card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 25px;
+    margin-bottom: 22px;
+}
+
+.hero {
+    text-align: center;
+    padding: 35px 20px;
+}
+
+.eyebrow {
+    color: var(--accent);
+    font-size: 12px;
+    letter-spacing: 3px;
+    font-weight: bold;
+}
+
+.countdown {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    max-width: 650px;
+    margin: 30px auto 10px;
+}
+
+.time-box {
+    background: var(--input);
+    padding: 22px 8px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+}
+
+.time-box strong {
+    display: block;
+    color: var(--accent);
+    font-size: clamp(26px, 5vw, 48px);
+    font-variant-numeric: tabular-nums;
+}
+
+.time-box span {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.stat strong {
+    display: block;
+    font-size: 30px;
+    color: var(--accent);
+    margin-bottom: 5px;
+}
+
+.stat span {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 20px;
+    align-items: start;
+}
+
+label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+input, select {
+    width: 100%;
+    padding: 13px;
+    background: var(--input);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font: inherit;
+    margin-bottom: 18px;
+}
+
+input:focus, select:focus {
+    outline: 2px solid var(--accent);
+}
+
+button {
+    border: none;
+    border-radius: 9px;
+    padding: 12px 18px;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+}
+
+.primary {
+    background: #6366f1;
+    color: white;
+    width: 100%;
+}
+
+.primary:hover {
+    background: #4f46e5;
+}
+
+.secondary {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.exam-item {
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    padding: 16px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+}
+
+.exam-item h3 {
+    font-size: 17px;
+    margin-bottom: 8px;
+}
+
+.exam-item p {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    line-height: 1.6;
+}
+
+.exam-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.exam-actions button {
+    font-size: 12px;
+    padding: 7px 12px;
+}
+
+.delete {
+    color: #f87171;
+    background: var(--input);
+}
+
+.status {
+    font-size: 12px;
+    color: #22c55e;
+}
+
+.empty {
+    color: var(--muted);
+    text-align: center;
+    padding: 30px 10px;
+}
+
+footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 25px;
+    padding-bottom: 20px;
+}
+
+@media (max-width: 750px) {
+    .layout {
+        grid-template-columns: 1fr;
     }
-    label { display: block; margin-bottom: 8px; }
-    input { padding: 8px; font: inherit; }
-    #ketQua { color: #9ff0cc; font-size: 1.4rem; }
-  </style>
+
+    .card {
+        padding: 17px;
+    }
+
+    .stats {
+        gap: 8px;
+    }
+
+    .countdown {
+        gap: 6px;
+    }
+
+    .time-box {
+        padding: 15px 5px;
+    }
+}
+</style>
 </head>
+
 <body>
-  <h1>Còn bao lâu đến giờ thi?</h1>
-  <label for="gioThi">Chọn ngày và giờ thi</label>
-  <input id="gioThi" type="datetime-local">
-  <p id="ketQua"></p>
+<div class="container">
 
-  <script>
-    const gioThi = document.getElementById('gioThi');
-    const ketQua = document.getElementById('ketQua');
+<header>
+    <div>
+        <div class="logo">🎓 Hẹn Giờ Thi</div>
+        <p class="subtitle">Your personal exam planner</p>
+    </div>
+    <button class="secondary" id="themeButton">
+        ☀️ / 🌙
+    </button>
+</header>
 
-    function capNhat() {
-      if (!gioThi.value) {
-        ketQua.textContent = 'Chọn giờ thi để bắt đầu đếm ngược.';
+<section class="card hero">
+    <p class="eyebrow">NEXT EXAM</p>
+    <h2 id="nextSubject">Chưa có lịch thi</h2>
+    <p class="subtitle" id="nextDate">
+        Thêm môn thi để bắt đầu đếm ngược
+    </p>
+
+    <div class="countdown">
+        <div class="time-box">
+            <strong id="days">00</strong>
+            <span>Ngày</span>
+        </div>
+        <div class="time-box">
+            <strong id="hours">00</strong>
+            <span>Giờ</span>
+        </div>
+        <div class="time-box">
+            <strong id="minutes">00</strong>
+            <span>Phút</span>
+        </div>
+        <div class="time-box">
+            <strong id="seconds">00</strong>
+            <span>Giây</span>
+        </div>
+    </div>
+</section>
+
+<div class="stats">
+    <div class="card stat">
+        <strong id="totalCount">0</strong>
+        <span>Tổng môn thi</span>
+    </div>
+
+    <div class="card stat">
+        <strong id="upcomingCount">0</strong>
+        <span>Sắp tới</span>
+    </div>
+
+    <div class="card stat">
+        <strong id="finishedCount">0</strong>
+        <span>Đã qua giờ thi</span>
+    </div>
+</div>
+
+<div class="layout">
+
+    <section class="card">
+        <h2 id="formTitle">Thêm môn thi</h2>
+
+        <form id="examForm">
+
+            <label for="subject">Tên môn học</label>
+           <input
+    type="text"
+    id="subject"
+    placeholder="Nhập tên môn học..."
+    autocomplete="off"
+    required
+>
+            <label for="examDate">Ngày thi</label>
+            <input type="date" id="examDate" required>
+
+            <label for="examTime">Giờ thi</label>
+            <input type="time" id="examTime" required>
+
+            <label for="room">Phòng thi</label>
+            <input id="room" placeholder="VD: D205">
+
+            <label for="examType">Hình thức thi</label>
+            <select id="examType">
+                <option>Tự luận</option>
+                <option>Trắc nghiệm</option>
+                <option>Vấn đáp</option>
+                <option>Thực hành</option>
+                <option>Tiểu luận</option>
+                <option>Khác</option>
+            </select>
+
+            <label for="note">Ghi chú</label>
+            <input id="note"
+                   placeholder="Tài liệu, dụng cụ cần mang...">
+
+            <button class="primary" id="submitButton">
+                + Thêm môn thi
+            </button>
+
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>Lịch thi của tôi</h2>
+        <p class="subtitle">
+            Sắp xếp theo thời gian thi
+        </p>
+
+        <div id="examList"></div>
+    </section>
+
+</div>
+
+<footer>
+    HẸN GIỜ THI • Study smarter, not harder.
+    <br><br>
+    Designed and developed by manhtran and Codex
+</footer>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let exams = [];
+
+try {
+    const saved = JSON.parse(
+        localStorage.getItem("examPlanner") || "[]"
+    );
+    if (Array.isArray(saved)) exams = saved;
+} catch {
+    exams = [];
+}
+
+let editingId = null;
+
+function saveExams() {
+    localStorage.setItem(
+        "examPlanner",
+        JSON.stringify(exams)
+    );
+}
+
+function getTime(exam) {
+    return new Date(
+        exam.date + "T" + exam.time
+    ).getTime();
+}
+
+function formatDate(exam) {
+    return new Date(getTime(exam))
+        .toLocaleDateString("vi-VN");
+}
+
+function escapeHTML(value) {
+    const div = document.createElement("div");
+    div.textContent = value || "";
+    return div.innerHTML;
+}
+
+$("examForm").addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+    const subject = $("subject").value.trim();
+
+    if (!subject) {
+        alert("Vui lòng nhập tên môn thi.");
         return;
-      }
-
-      const conLai = new Date(gioThi.value).getTime() - Date.now();
-      if (conLai <= 0) {
-        ketQua.textContent = 'Đã đến giờ thi!';
-        return;
-      }
-
-      const tongGiay = Math.ceil(conLai / 1000);
-      const ngay = Math.floor(tongGiay / 86400);
-      const gio = Math.floor(tongGiay / 3600) % 24;
-      const phut = Math.floor(tongGiay / 60) % 60;
-      const giay = tongGiay % 60;
-      ketQua.textContent = `${ngay} ngày · ${gio} giờ · ${phut} phút · ${giay} giây`;
     }
 
-    gioThi.addEventListener('input', capNhat);
-    setInterval(capNhat, 1000);
-    capNhat();
-  </script>
+    const exam = {
+        id: editingId || crypto.randomUUID(),
+        subject: subject,
+        date: $("examDate").value,
+        time: $("examTime").value,
+        room: $("room").value.trim(),
+        type: $("examType").value,
+        note: $("note").value.trim()
+    };
+
+    if (editingId) {
+        exams = exams.map(item =>
+            item.id === editingId ? exam : item
+        );
+    } else {
+        exams.push(exam);
+    }
+
+    saveExams();
+
+    editingId = null;
+
+    this.reset();
+
+    $("formTitle").textContent = "Thêm môn thi";
+    $("submitButton").textContent = "+ Thêm môn thi";
+
+    renderExams();
+    updateCountdown();
+});
+
+function renderExams() {
+
+    exams.sort((a, b) => getTime(a) - getTime(b));
+
+    const now = Date.now();
+
+    const upcoming = exams.filter(
+        exam => getTime(exam) > now
+    );
+
+    $("totalCount").textContent = exams.length;
+    $("upcomingCount").textContent = upcoming.length;
+    $("finishedCount").textContent =
+        exams.length - upcoming.length;
+
+    $("examList").innerHTML = "";
+
+    if (!exams.length) {
+        $("examList").innerHTML =
+            '<div class="empty">Chưa có môn thi nào.<br>Hãy thêm lịch thi đầu tiên!</div>';
+        return;
+    }
+
+    exams.forEach(exam => {
+
+        const finished = getTime(exam) <= now;
+
+        const item = document.createElement("div");
+
+        item.className = "exam-item";
+
+        item.innerHTML = `
+            <h3>${escapeHTML(exam.subject)}</h3>
+
+            <p>
+                📅 ${formatDate(exam)}
+                · ${escapeHTML(exam.time)}
+                <br>
+                📍 Phòng: ${escapeHTML(exam.room || "Chưa xác định")}
+                <br>
+                📝 ${escapeHTML(exam.type)}
+            </p>
+
+            <p>${escapeHTML(exam.note)}</p>
+
+            <span class="status">
+                ${finished ? "Đã qua giờ thi" : "Sắp tới"}
+            </span>
+
+            <div class="exam-actions">
+                <button class="secondary edit-button">
+                    Chỉnh sửa
+                </button>
+
+                <button class="delete delete-button">
+                    Xóa
+                </button>
+            </div>
+        `;
+
+        item.querySelector(".edit-button")
+            .onclick = () => editExam(exam.id);
+
+        item.querySelector(".delete-button")
+            .onclick = () => deleteExam(exam.id);
+
+        $("examList").appendChild(item);
+    });
+}
+
+function editExam(id) {
+
+    const exam = exams.find(item => item.id === id);
+
+    if (!exam) return;
+
+    editingId = id;
+
+    $("subject").value = exam.subject;
+    $("examDate").value = exam.date;
+    $("examTime").value = exam.time;
+    $("room").value = exam.room;
+    $("examType").value = exam.type;
+    $("note").value = exam.note;
+
+    $("formTitle").textContent = "Chỉnh sửa môn thi";
+    $("submitButton").textContent = "Lưu thay đổi";
+
+    $("examForm").scrollIntoView({
+        behavior: "smooth"
+    });
+}
+
+function deleteExam(id) {
+
+    if (!confirm("Mày có chắc muốn xóa môn thi này không?")) {
+        return;
+    }
+
+    exams = exams.filter(exam => exam.id !== id);
+
+    if (editingId === id) {
+        editingId = null;
+        $("examForm").reset();
+        $("formTitle").textContent = "Thêm môn thi";
+        $("submitButton").textContent = "+ Thêm môn thi";
+    }
+
+    saveExams();
+    renderExams();
+    updateCountdown();
+}
+
+function updateCountdown() {
+
+    const now = Date.now();
+
+    const upcoming = exams
+        .filter(exam => getTime(exam) > now)
+        .sort((a, b) => getTime(a) - getTime(b));
+
+    if (
+        Number($("upcomingCount").textContent)
+        !== upcoming.length
+    ) {
+        renderExams();
+    }
+
+    const next = upcoming[0];
+
+    if (!next) {
+
+        $("nextSubject").textContent =
+            exams.length ? "Không còn lịch thi sắp tới" : "Chưa có lịch thi";
+
+        $("nextDate").textContent =
+            "Thêm môn thi để bắt đầu đếm ngược";
+
+        ["days", "hours", "minutes", "seconds"]
+            .forEach(id => $(id).textContent = "00");
+
+        return;
+    }
+
+    $("nextSubject").textContent = next.subject;
+
+    $("nextDate").textContent =
+        formatDate(next) + " · " + next.time +
+        " · Phòng " + (next.room || "Chưa xác định");
+
+    const difference = getTime(next) - now;
+
+    const totalSeconds = Math.ceil(difference / 1000);
+
+    const days = Math.floor(totalSeconds / 86400);
+    const hours = Math.floor(totalSeconds / 3600) % 24;
+    const minutes = Math.floor(totalSeconds / 60) % 60;
+    const seconds = totalSeconds % 60;
+
+    $("days").textContent =
+        String(days).padStart(2, "0");
+
+    $("hours").textContent =
+        String(hours).padStart(2, "0");
+
+    $("minutes").textContent =
+        String(minutes).padStart(2, "0");
+
+    $("seconds").textContent =
+        String(seconds).padStart(2, "0");
+}
+
+if (localStorage.getItem("theme") === "light") {
+    document.body.classList.add("light");
+}
+
+$("themeButton").onclick = function() {
+
+    document.body.classList.toggle("light");
+
+    localStorage.setItem(
+        "theme",
+        document.body.classList.contains("light")
+            ? "light"
+            : "dark"
+    );
+};
+
+renderExams();
+updateCountdown();
+
+setInterval(updateCountdown, 1000);
+
+</script>
 </body>
 </html>
