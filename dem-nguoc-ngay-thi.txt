@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đếm ngược ngày thi</title>
+  <style>
+    body {
+      max-width: 600px;
+      margin: 60px auto;
+      padding: 0 20px;
+      background: #102b34;
+      color: #edf8f6;
+      font: 18px system-ui, sans-serif;
+    }
+    label { display: block; margin-bottom: 8px; }
+    input { padding: 8px; font: inherit; }
+    #ketQua { color: #9ff0cc; font-size: 1.4rem; }
+  </style>
+</head>
+<body>
+  <h1>Còn bao lâu đến giờ thi?</h1>
+  <label for="gioThi">Chọn ngày và giờ thi</label>
+  <input id="gioThi" type="datetime-local">
+  <p id="ketQua"></p>
+
+  <script>
+    const gioThi = document.getElementById('gioThi');
+    const ketQua = document.getElementById('ketQua');
+
+    function capNhat() {
+      if (!gioThi.value) {
+        ketQua.textContent = 'Chọn giờ thi để bắt đầu đếm ngược.';
+        return;
+      }
+
+      const conLai = new Date(gioThi.value).getTime() - Date.now();
+      if (conLai <= 0) {
+        ketQua.textContent = 'Đã đến giờ thi!';
+        return;
+      }
+
+      const tongGiay = Math.ceil(conLai / 1000);
+      const ngay = Math.floor(tongGiay / 86400);
+      const gio = Math.floor(tongGiay / 3600) % 24;
+      const phut = Math.floor(tongGiay / 60) % 60;
+      const giay = tongGiay % 60;
+      ketQua.textContent = `${ngay} ngày · ${gio} giờ · ${phut} phút · ${giay} giây`;
+    }
+
+    gioThi.addEventListener('input', capNhat);
+    setInterval(capNhat, 1000);
+    capNhat();
+  </script>
+</body>
+</html>
